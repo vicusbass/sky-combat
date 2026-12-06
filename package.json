@@ -1,0 +1,16 @@
+{
+  "name": "sky-combat",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Arcade air combat game: web/PWA + Tauri desktop shell",
+  "scripts": {
+    "config": "node scripts/gen-config.mjs",
+    "serve": "node scripts/gen-config.mjs && npx --yes serve@14 -l 1420 web",
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.0"
+  }
+}

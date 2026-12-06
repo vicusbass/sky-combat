@@ -1,0 +1,17 @@
+{
+  "name": "Sky combat",
+  "short_name": "Sky combat",
+  "description": "Arcade air combat with real-world aircraft types, generated or satellite worlds.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#0c1a22",
+  "theme_color": "#0c1a22",
+  "categories": ["games"],
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

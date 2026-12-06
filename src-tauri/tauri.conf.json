@@ -1,0 +1,52 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "productName": "Sky combat",
+  "version": "0.1.0",
+  "identifier": "com.skycombat.app",
+  "build": {
+    "frontendDist": "../web",
+    "devUrl": "http://localhost:1420",
+    "beforeDevCommand": "npm run serve",
+    "beforeBuildCommand": "npm run config"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Sky combat",
+        "width": 1280,
+        "height": 800,
+        "minWidth": 800,
+        "minHeight": 500,
+        "resizable": true,
+        "fullscreen": false
+      }
+    ],
+    "security": {
+      "csp": {
+        "default-src": "'self'",
+        "script-src": "'self' 'sha256-UIiVg22PC4ABTdJ22WSTrliOLGvfsog+qnGKL+MGxbk=' 'unsafe-eval' https://cdn.jsdelivr.net",
+        "style-src": "'self' 'unsafe-inline' https://cdn.jsdelivr.net",
+        "font-src": "'self' data:",
+        "img-src": "'self' data: blob: https://cdn.jsdelivr.net https://*.cesium.com https://*.virtualearth.net http://*.virtualearth.net https://tile.googleapis.com https://tiles.maps.eox.at",
+        "connect-src": "'self' ipc: http://ipc.localhost data: blob: https://cdn.jsdelivr.net https://api.cesium.com https://assets.ion.cesium.com https://*.cesium.com https://*.virtualearth.net http://*.virtualearth.net https://tile.googleapis.com https://tiles.maps.eox.at",
+        "worker-src": "'self' blob: https://cdn.jsdelivr.net",
+        "child-src": "'self' blob:",
+        "object-src": "'none'",
+        "base-uri": "'self'"
+      },
+      "dangerousDisableAssetCspModification": ["style-src"]
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["app", "dmg"],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ]
+  }
+}
