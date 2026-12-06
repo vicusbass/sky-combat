@@ -127,7 +127,9 @@ npx tauri init --ci \
 
 Then edit `src-tauri/tauri.conf.json`:
 
-- `identifier`: `com.skycombat.app` (owner may change it).
+- `identifier`: `io.github.vicusbass.skycombat`. This is reverse-DNS of the owner's GitHub Pages domain, so it is
+  unique and implies no one else's brand. Don't end it in `.app`, which Tauri warns clashes with the macOS bundle
+  extension.
 - `app.windows[0]`: `width 1280`, `height 800`, `minWidth 800`, `minHeight 500`, `resizable true`,
   `fullscreen false`, `title "Sky combat"`. Optional: add an F11/⌃⌘F fullscreen toggle later.
 - `app.security.csp`: start with `null` (the game loads three.js from jsDelivr, fonts from Google,

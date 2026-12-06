@@ -2,7 +2,7 @@
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "Sky combat",
   "version": "0.1.0",
-  "identifier": "com.skycombat.app",
+  "identifier": "io.github.vicusbass.skycombat",
   "build": {
     "frontendDist": "../web",
     "devUrl": "http://localhost:1420",

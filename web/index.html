@@ -168,7 +168,7 @@ const $=id=>document.getElementById(id);
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;$('stage').appendChild(renderer.domElement);
-const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.4,32000);
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,2,32000); // near=2: 5x the depth precision of .4 (no view needs closer: cockpit hides the own jet)
 scene.environment=new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(),.04).texture;
 const FOGC=0xcfdbe4;scene.fog=new THREE.Fog(FOGC,4000,24000);
 const sky=new THREE.Mesh(new THREE.SphereGeometry(25000,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,depthTest:false,fog:false,
@@ -218,7 +218,7 @@ for(const t of[texGrass,texForest,texRock,texSand,texSnow,texFields,waterN]){t.w
 GEN.textures={texGrass,texForest,texRock,texSand,texSnow,texFields};
 // --- terrain mesh with per-vertex splat weights ---
 const pos=new Float32Array(N1*N1*3),s0=new Float32Array(N1*N1*4),s1=new Float32Array(N1*N1*4),idx=[];
-for(let j=0;j<N1;j++)for(let i=0;i<N1;i++){const k=j*N1+i,x=-GS/2+i*CELL,z=-GS/2+j*CELL;GH[k]=terrainH(x,z);pos.set([x,GH[k],z],k*3);}
+for(let j=0;j<N1;j++)for(let i=0;i<N1;i++){const k=j*N1+i,x=-GS/2+i*CELL,z=-GS/2+j*CELL;const h0=terrainH(x,z);GH[k]=h0<0?h0*1.6-14:h0;pos.set([x,GH[k],z],k*3);} // lake beds carved well below the water plane (y=0) so they don't z-fight with it
 const fieldMask=(x,z,h,sl)=>sstep(.4,.5,fbm(x/7000+11,z/7000-5,3))*(1-sstep(.06,.14,sl))*(1-sstep(350,650,h));
 GEN.fieldMask=fieldMask;
 for(let j=0;j<N1;j++)for(let i=0;i<N1;i++){const k=j*N1+i,x=-GS/2+i*CELL,z=-GS/2+j*CELL,h=GH[k];
