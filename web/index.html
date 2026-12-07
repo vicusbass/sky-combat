@@ -422,7 +422,7 @@ const AC=[
   guns:[{s:3.4,y:-.4,z:2.6},{s:3.4,y:-.38,z:2.95},{s:3.4,y:-.36,z:3.3}],gun:{name:'M2 Browning .50 cal ×6',rounds:1880,dmg:4,rate:45},
   hp:[{w:'rkt',z:4.7},{w:'rkt',z:4.2},{w:'rkt',z:3.7},{w:'bomb',z:2.2}],names:{rkt:'HVAR rocket',bomb:'500 lb bomb'},
   perf:{vmax:205,corner:125,stall:42,pitch:24,roll:110,g:6,thr:6.5}},
- {id:'spit',name:'Supermarine Spitfire Mk IX',org:'UK · WWII fighter',era:'ww2',len:9.47,col:0x6d7558,
+ {id:'spit',name:'Supermarine Spitfire Mk IX',org:'UK · WWII fighter',era:'ww2',len:9.47,col:0x6d7558,model:'models/spitfire.glb',
   fus:{R:.56,wz:.8,hy:1.2,n:2.2,nL:1.6,tL:4,tailR:.1,pow:.4},can:{s:3.8,len:1.7,h:.5,w:.6},
   wing:{s:2.6,rootC:2.5,z0:.45,semi:5.6,y:-.42,dih:6,t:.13,tt:.08,ellip:1},htail:{s:8.2,rootC:1.3,tipC:.6,z0:.15,semi:1.65,sweep:12,y:.2,t:.1},
   vt:[{s:7.9,rootC:1.6,tipC:.7,h:1.5,sweep:25,y0:.35}],intakes:[{type:'box',s:3.3,len:1.4,y:-.8,z:1.5,w:.35,h:.25}],eng:[],prop:{r:1.65,blades:4},
@@ -436,17 +436,18 @@ const MODELS={},XAX=new V3(1,0,0);
 async function loadModels(){if(!/^https?:|^tauri:/.test(location.protocol))return;const ld=new GLTFLoader();
  await Promise.all(AC.filter(a=>a.model).map(a=>ld.loadAsync(a.model).then(g=>{MODELS[a.id]=g.scene;}).catch(e=>console.info('No detailed model for',a.id,'- using the generated one.',e.message||e))));}
 function buildFromModel(def,enemy){const g=MODELS[def.id].clone(true);const tint=new THREE.Color(0x9b5642);
- g.traverse(o=>{if(o.isMesh){o.material=o.material.clone();if(enemy&&o.material.name!=='F16_Canopy')o.material.color.lerp(tint,.45);}});
- const hps=[],muzzles=[],cs=[],flames=[];let canopy=new V3(def.len*.3,1,0),noz=[];const marks=[];
- g.traverse(o=>{const n=o.name||'';if(n.startsWith('HP_'))marks.push(o);else if(n.startsWith('MUZZLE'))muzzles.push(o.position.clone());else if(n.startsWith('EYE'))canopy=o.position.clone();else if(n.startsWith('NOZZLE'))noz.push({p:o.position.clone(),r:(o.userData&&o.userData.r)||.5});
+ g.traverse(o=>{if(o.isMesh){o.material=o.material.clone();if(enemy&&!/Canopy|Glass/.test(o.material.name))o.material.color.lerp(tint,.45);}});
+ const hps=[],muzzles=[],cs=[],flames=[],props=[];let canopy=new V3(def.len*.3,1,0),noz=[];const marks=[];
+ g.traverse(o=>{const n=o.name||'';if(n.startsWith('HP_'))marks.push(o);else if(n==='PROP')props.push(o);else if(n.startsWith('MUZZLE'))muzzles.push(o.position.clone());else if(n.startsWith('EYE'))canopy=o.position.clone();else if(n.startsWith('NOZZLE'))noz.push({p:o.position.clone(),r:(o.userData&&o.userData.r)||.5});
   else if(n.startsWith('CS_'))cs.push({o,type:(o.userData&&o.userData.cs)||n.split('_')[1],side:((o.userData&&o.userData.side)||n.slice(-1))==='L'?-1:1,q0:o.quaternion.clone()});});
  for(const o of marks){const w=(o.userData&&o.userData.w)||o.name.split('_')[1];const m=weaponMesh(w);m.position.copy(o.position);g.add(m);hps.push({w,mesh:m,used:false,pos:o.position.clone()});}
  hps.sort((a,b)=>Math.abs(b.pos.z)-Math.abs(a.pos.z)||a.pos.z-b.pos.z);
  const fm=new THREE.MeshBasicMaterial({color:0xffa040,transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false});
  for(const n of noz){const fl=mesh(new THREE.ConeGeometry(n.r*.78,5,14,1,true).rotateZ(Math.PI/2),fm,n.p.x-2.5,n.p.y,n.p.z);fl.visible=false;g.add(fl);flames.push(fl);}
- return{group:g,hps,flames,props:[],swings:[],cs,X:s=>def.len*.55-s,fsec:()=>({cy:0,ry:.8}),canopy,muzzles:muzzles.length?muzzles:[new V3(def.len*.3,0,0)]};}
+ for(const p of props){const r=(p.userData&&p.userData.r)||1.6;const d=mesh(new THREE.CircleGeometry(r,40),new THREE.MeshBasicMaterial({color:0x222222,transparent:true,opacity:.14,depthWrite:false,side:THREE.DoubleSide}),p.position.x,p.position.y,p.position.z);d.rotation.y=Math.PI/2;g.add(d);}
+ return{group:g,hps,flames,props,swings:[],cs,X:s=>def.len*.55-s,fsec:()=>({cy:0,ry:.8}),canopy,muzzles:muzzles.length?muzzles:[new V3(def.len*.3,0,0)]};}
 function animSurfaces(e,inp){if(!e.b.cs)return;const lef=-clamp((1-e.speed/e.def.perf.corner)*.45,0,.4);
- for(const c of e.b.cs){let a=0;if(c.type==='flap')a=-c.side*inp.roll*.35;else if(c.type==='stab')a=-inp.pitch*.3-c.side*inp.roll*.12;else if(c.type==='rudder')a=(inp.yaw||0)*.4;else if(c.type==='lef')a=lef;
+ for(const c of e.b.cs){let a=0;if(c.type==='flap'||c.type==='ail')a=-c.side*inp.roll*.35;else if(c.type==='elev')a=-inp.pitch*.3;else if(c.type==='stab')a=-inp.pitch*.3-c.side*inp.roll*.12;else if(c.type==='rudder')a=(inp.yaw||0)*.4;else if(c.type==='lef')a=lef;
   c.o.quaternion.copy(c.q0).multiply(tq.setFromAxisAngle(XAX,a));}}
 function buildPlane(def,enemy){if(MODELS[def.id])return buildFromModel(def,enemy);
  const g=new THREE.Group(),F=def.fus,L=def.len,X=s=>L*.55-s;

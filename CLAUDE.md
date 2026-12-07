@@ -87,8 +87,9 @@ break when `window.SKY_CONFIG` is undefined.
 
 - An AC entry with `model:'models/<id>.glb'` gets a detailed glTF model on http(s)/tauri origins. If the file
   fails to load, the game falls back to the generated low-poly model. The claude.ai artifact always uses the
-  generated one. Right now only the F-16 has one: `web/models/f16.glb`, source in `blender/f16.blend`,
-  livery texture in `blender/f16_livery.png`.
+  generated one. Models so far: F-16C (`web/models/f16.glb`, source `blender/f16.blend`, texture `blender/f16_livery.png`) and
+  Spitfire Mk IX (`web/models/spitfire.glb`, source `blender/spitfire.blend`, texture `blender/spit_livery.png`,
+  generator `blender/spit_livery.py`). Each .blend has its build helpers in text blocks.
 - `GLTFLoader.js` and its dependency `utils/BufferGeometryUtils.js` are vendored in
   `web/vendor/three/examples/jsm/` and listed in `SHELL` in `web/sw.js`. Keep them there if you re-vendor.
 - Model conventions (`buildFromModel` / `animSurfaces` in `web/index.html` read these):
@@ -100,6 +101,11 @@ break when `window.SKY_CONFIG` is undefined.
   - Control surfaces: object `CS_<type>_<L|R>`, with custom properties `cs` (flap | lef | stab | rudder)
     and `side`. The object's origin is on the hinge line. Its local X axis is the hinge axis, and a positive
     rotation means trailing edge down / rudder left.
+  - Propeller: an Empty named `PROP` (identity rotation, origin on the thrust axis) with the spinner and blades as
+    children. The game spins it about its local X axis and adds a faint prop disc (radius = custom property `r`,
+    default 1.6 m). Ailerons use `cs: ail` and elevators `cs: elev` (roll-only / pitch-only, unlike F-16 flaperons
+    and stabilators).
+  - Materials whose name contains `Canopy` or `Glass` are excluded from the enemy tint.
   - Export glTF with +Y up, "Custom Properties" (extras) on, and textures embedded.
 - To add another aircraft: build it in Blender with the same conventions, export it to `web/models/<id>.glb`,
   add `model:` to its AC entry, add the file to `SHELL` and bump `VERSION`.

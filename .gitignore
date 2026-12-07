@@ -8,3 +8,4 @@ web/config.js
 .DS_Store
 *.log
 .remember/
+*.blend1

@@ -1,6 +1,6 @@
 // Sky combat service worker: app shell + libraries offline, map tiles always from the network.
-const VERSION = 'skycombat-v3';
-const SHELL = ['./', 'models/f16.glb', 'vendor/three/examples/jsm/loaders/GLTFLoader.js', 'vendor/three/examples/jsm/utils/BufferGeometryUtils.js', 'index.html', 'config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
+const VERSION = 'skycombat-v4';
+const SHELL = ['./', 'models/f16.glb', 'models/spitfire.glb', 'vendor/three/examples/jsm/loaders/GLTFLoader.js', 'vendor/three/examples/jsm/utils/BufferGeometryUtils.js', 'index.html', 'config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
   'vendor/three/build/three.module.js',
   'vendor/three/examples/jsm/environments/RoomEnvironment.js',
   'vendor/three/examples/jsm/geometries/RoundedBoxGeometry.js',
